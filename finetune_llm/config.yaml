@@ -1,0 +1,34 @@
+# Dataset
+# Point this to your NeuCodec-based dataset created with create_dataset_neucodec.py
+TTS_dataset: "/workspace/neucodec_combined_tts_dataset_pretrain_v1"
+
+# Voice type and language
+voice_type: "all"
+
+# Model
+model_name: "canopylabs/3b-hi-pretrain-research_release"
+
+# Training Args
+epochs: 1
+batch_size: 1
+number_processes: 4
+pad_token: 128263
+save_steps: 5000
+save_total_limit: 2
+learning_rate: 5.0e-5
+lr_scheduler_type: "constant"
+
+# NeuCodec Token Configuration
+# Set to true when training from scratch with NeuCodec dataset
+# Set to false when fine-tuning on a model that already has these tokens
+add_custom_tokens: true
+base_llama_tokenizer: "meta-llama/Llama-3.2-3B"
+
+# Naming and paths
+save_folder: "checkpoints_neucodec_pretrain_v1"
+project_name: "neucodec-tts-v1"
+run_name: "neucodec-pretrain-v1"
+resume_from_checkpoint: false
+
+
+
