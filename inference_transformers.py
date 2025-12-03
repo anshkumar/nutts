@@ -13,7 +13,7 @@ import torch
 import torchaudio
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
-from neucodec.neucodec import NeuCodecOnnxDecoder
+from neucodec import NeuCodecOnnxDecoder
 
 
 # Token constants (same as LongCat so text / dialogue formatting is consistent)
@@ -110,7 +110,7 @@ def tokens_to_fsq_codes(audio_tokens: List[int]) -> np.ndarray:
       [START_OF_SPEECH] + [AUDIO_TOKENS_START + fsq_code_i] * T + [END_OF_SPEECH]
     """
     if not audio_tokens:
-        return np.array([], dtype=np.int64)
+        return np.array([], dtype=np.int32)
 
     fsq_codes: List[int] = []
     for i, t in enumerate(audio_tokens):
@@ -120,7 +120,7 @@ def tokens_to_fsq_codes(audio_tokens: List[int]) -> np.ndarray:
             code = max(0, min(code, NEUCODEC_CODEBOOK_SIZE - 1))
         fsq_codes.append(code)
 
-    return np.array(fsq_codes, dtype=np.int64)  # [F]
+    return np.array(fsq_codes, dtype=np.int32)  # [F]
 
 
 class NeuCodecTTS:
@@ -195,7 +195,7 @@ class NeuCodecTTS:
 
         Inference matches up to START_OF_AI, then the model generates the audio tokens.
         """
-        text_with_voice = f"{voice}: {text}"
+        text_with_voice = f"English {voice}: {text}"
         text_ids = self.tokenizer.encode(text_with_voice, add_special_tokens=True)
         text_ids.append(END_OF_TEXT)
 
@@ -226,6 +226,7 @@ class NeuCodecTTS:
         print(f"Voice: {voice}")
 
         input_ids = torch.tensor([prompt_ids], dtype=torch.long).to(self.device)
+        attention_mask = torch.ones_like(input_ids)
         print(f"Input tokens: {input_ids.shape[1]}")
 
         if debug:
@@ -234,6 +235,7 @@ class NeuCodecTTS:
         with torch.no_grad():
             outputs = self.model.generate(
                 input_ids,
+                attention_mask=attention_mask,
                 max_new_tokens=max_new_tokens,
                 temperature=temperature,
                 top_p=top_p,
